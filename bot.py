@@ -128,12 +128,23 @@ async def show_list(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     lines = []
-    for r in reversed(rows):
-        doc_str = format_doc(int(r["year"]), int(r["seq"]), r["issued_at"])
-        status = " (ОТМЕНЕН)" if int(r["cancelled"]) == 1 else ""
-        comment = f" - {r['comment']}" if r["comment"] else ""
-        lines.append(f"{doc_str}{status}{comment}")
+   for r in reversed(rows):
+    doc_str = format_doc(int(r["year"]), int(r["seq"]), r["issued_at"])
+    cancelled = int(r["cancelled"]) == 1
+    comment = r["comment"] or ""
 
+    # если пользователь НЕ админ и номер отменен - пропускаем
+    if cancelled and not is_admin(uid):
+        continue
+
+    # если админ и номер отменен - показываем с причиной
+    if cancelled and is_admin(uid):
+        lines.append(f"{doc_str} (ОТМЕНЕН) - {comment or 'без причины'}")
+    else:
+        # обычный номер
+        tail = f" - {comment}" if comment else ""
+        lines.append(f"{doc_str}{tail}")
+        
     text = "Выданные номера:\n" + "\n".join(lines[-120:])
     await update.message.reply_text(text, reply_markup=main_keyboard(uid))
 
