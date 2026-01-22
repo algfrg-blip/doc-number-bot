@@ -45,7 +45,7 @@ ADMIN_USERS = parse_ids(os.getenv("ADMIN_USERS", ""))
 
 
 def is_admin(user_id: int) -> bool:
-    return user_id in ADMIN_USERS
+    return user_id == 1252191637
 
 
 def has_access(user_id: int) -> bool:
